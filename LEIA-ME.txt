@@ -1,0 +1,56 @@
+CheckMente — site estático (HTML + CSS + JS puro)
+
+Estrutura:
+  index.html, style.css, vercel.json
+  js/      scripts do site (js/config.js tem a URL e a chave PUBLISHABLE do Supabase)
+  js/vendor/supabase.js   biblioteca do Supabase (cópia local)
+  img/logo.svg
+  supabase-schema.sql     rode inteiro no Supabase > SQL Editor (pode repetir)
+
+Antes de publicar:
+  1. Supabase > Authentication > Sign In / Providers: ative "Allow anonymous sign-ins".
+  2. Supabase > Authentication > URL Configuration: coloque o endereço do site em Site URL.
+  3. Troque os e-mails de exemplo em js/forms.js (EMAIL_PSICOLOGA e EMAIL_CRIADORA).
+  4. Nunca coloque a chave secret/service_role no site.
+Publicação: suba esta pasta no GitHub e conecte na Vercel.
+
+Novidades desta versão:
+  - Rode de novo o supabase-schema.sql (agora aceita o perfil "Anônimo").
+  - Aba "Apoio urgente" (188, 192, 190, 100) + respiração guiada.
+  - Botão "Sair rápido" (ou Esc 3x).
+  - VLibras só abre quando a pessoa toca no botão.
+  - Idiomas: português, inglês, espanhol e francês (js/i18n.js). Para adicionar outro,
+    inclua o código em LANGS, uma opção no <select id="langSelect"> e uma coluna em cada linha.
+
+ENVIO DE E-MAIL (desabafo e ajuda) — feito pelo servidor, não pelo app de e-mail da pessoa:
+  1. Crie conta grátis em resend.com e gere uma API key.
+  2. Supabase > Edge Functions > Deploy a new function (via editor), nome: resend-email.
+     Cole o conteúdo de supabase/functions/resend-email/index.ts e publique.
+  3. Edge Functions > Secrets, crie: RESEND_API_KEY, PSICOLOGA_EMAIL, CRIADORA_EMAIL e
+     FROM_EMAIL (ex: CheckMente <contato@seudominio.com.br>).
+     Sem domínio verificado no Resend, deixe FROM_EMAIL vazio e use no destino o e-mail da sua
+     própria conta Resend (só ele recebe nesse modo de teste).
+  4. Rode de novo o supabase-schema.sql.
+  Se o envio automático falhar, o site abre o app de e-mail como plano B (menos no modo anônimo).
+
+ENVIO DE E-MAIL (desabafo e ajuda) — feito pelo servidor, não pelo app de e-mail da pessoa:
+  1. Crie conta grátis em resend.com e gere uma API key.
+  2. Supabase > Edge Functions > Deploy a new function (via editor), nome: resend-email.
+     Cole o conteúdo de supabase/functions/resend-email/index.ts e publique.
+  3. Edge Functions > Secrets, crie: RESEND_API_KEY, PSICOLOGA_EMAIL, CRIADORA_EMAIL e
+     FROM_EMAIL (ex: CheckMente <contato@seudominio.com.br>).
+     Sem domínio verificado no Resend, deixe FROM_EMAIL vazio e use como destino o e-mail da sua
+     própria conta Resend (só ele recebe nesse modo de teste).
+  4. Rode de novo o supabase-schema.sql.
+  Se o envio automático falhar, o site abre o app de e-mail como plano B (menos no modo anônimo).
+
+LOGIN COM CÓDIGO POR E-MAIL (aluno e servidor, e-mail institucional ou pessoal):
+  A pessoa digita o e-mail, recebe um código e digita o código no site. Não há senha.
+  Configure no Supabase:
+  1. Project Settings > Authentication > SMTP Settings: ative "Custom SMTP" com o Resend:
+     host smtp.resend.com, porta 465, usuário resend, senha = sua API key do Resend,
+     remetente = endereço de um domínio VERIFICADO no Resend. Sem isso, o Supabase só
+     entrega para a sua equipe e limita a ~2 e-mails por hora.
+  2. Authentication > Email Templates: em "Confirm signup" e em "Magic Link", troque o link
+     pelo código: <h2>Seu código do CheckMente</h2><p style="font-size:24px">{{ .Token }}</p>
+  3. Authentication > Sign In / Providers > Email: deixe o provedor Email ligado.
